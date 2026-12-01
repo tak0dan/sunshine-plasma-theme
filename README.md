@@ -9,6 +9,9 @@ whose Selection group is white on deep orange, because stock applets draw select
 
 The theme ships the `sunshine-menu` icon in hicolor (scalable). The application widget style stays Breeze; no icon or cursor theme is set.
 
-The start-up splash plays the website's hero animation (nine rays). It loads only `splash/images/intro-sheet.png` and `loop-sheet.png`.
+The start-up splash plays the website's hero animation (nine rays). It loads `splash/images/intro-sheet.png` and `loop-sheet.png`
+(the website's sheets: 80 x 80 pixel frames, 12 per row). Earlier releases loaded other files; they stay at their old paths, in the layout
+those versions expect, with the current art, so an older `Splash.qml` copy still shows the nine-ray logo: `logo-sprite.png`, `background.jpg`,
+`kde.svg`, `rectangle.svg`. `tools/make-compat-art.py` draws them. `tests/run.sh` fails if any retired file (by content) is back.
 
 Tests: `tests/run.sh`.
