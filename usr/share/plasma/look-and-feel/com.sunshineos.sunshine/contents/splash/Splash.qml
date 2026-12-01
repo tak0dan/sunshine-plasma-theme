@@ -14,10 +14,14 @@ Rectangle {
     readonly property int tick: Math.floor(t * 20 + 1e-6)   // 20 fps clock
     readonly property real tq: tick / 20
 
-    // sheets: 12 columns of 64 x 76 cells (see tools/process_frames.py)
+    // sheets: the website's own, 12 columns of 80 x 80 cells; the art is the 64 x 76 window at (9, 3) of each cell.
+    // Keep these file names and this layout: Splash.qml copies of earlier releases load the same files.
     readonly property int sheetCols: 12
     readonly property int gridW: 64
     readonly property int gridH: 76
+    readonly property int cell: 80
+    readonly property int cropX: 9
+    readonly property int cropY: 3
     readonly property int introFrames: 180
     readonly property int loopFrames: 200
     readonly property bool inIntro: tick < introFrames
@@ -115,10 +119,10 @@ Rectangle {
                     required property int index
                     visible: (index === 0) === root.inIntro
                     source: modelData.file
-                    width: root.sheetCols * root.gridW * root.cp
-                    height: modelData.rows * root.gridH * root.cp
-                    x: visible ? -(root.frame % root.sheetCols) * root.gridW * root.cp : 0
-                    y: visible ? -Math.floor(root.frame / root.sheetCols) * root.gridH * root.cp : 0
+                    width: root.sheetCols * root.cell * root.cp
+                    height: modelData.rows * root.cell * root.cp
+                    x: visible ? -((root.frame % root.sheetCols) * root.cell + root.cropX) * root.cp : 0
+                    y: visible ? -(Math.floor(root.frame / root.sheetCols) * root.cell + root.cropY) * root.cp : 0
                     smooth: false; mipmap: false
                     asynchronous: false
                 }

@@ -32,12 +32,33 @@ def lum(sec, key):
 for bg in (("Colors:Selection", "backgroundnormal"), ("Colors:Window", "backgroundnormal")):
     a, b = sorted((lum("Colors:Selection", "foregroundnormal"), lum(*bg)), reverse=True)
     if (a + .05) / (b + .05) < 4.5: print("low contrast: shell selection text on", bg[0]); bad += 1
-# splash: it uses exactly the images it ships, and the retired five-ray sheet is gone from the whole package
+# splash: Splash.qml loads only files that are shipped, the file names and layouts earlier releases loaded are still there (with the
+# current art), and nothing of the retired five-ray / Win11 art is left anywhere in the package (recognised by content, not by name)
+import hashlib
+from PIL import Image
 splash = lnf / "splash"
 used = set(re.findall(r'"(images/[A-Za-z0-9._-]+)"', (splash / "Splash.qml").read_text()))
 have = {str(f.relative_to(splash)) for f in (splash / "images").iterdir()}
-if used != have: print("splash images: used", sorted(used), "shipped", sorted(have)); bad += 1
+if not used <= have: print("splash loads files that are not shipped:", sorted(used - have)); bad += 1
+want = {"images/intro-sheet.png": (960, 1200), "images/loop-sheet.png": (960, 1360), "images/logo-sprite.png": (960, 1200),
+        "images/background.jpg": (3840, 2400)}
+for name, size in want.items():
+    try:
+        if Image.open(splash / name).size != size: print("wrong size", name); bad += 1
+    except Exception as e: print("unreadable", name, e); bad += 1
+for name in ("images/kde.svg", "images/rectangle.svg"):
+    if name not in have: print("missing compatibility file", name); bad += 1
+if "viewBox="0 0 200 200"" not in (splash / "images/kde.svg").read_text(): print("kde.svg must stay 200x200"); bad += 1
+RETIRED = {
+    "0305c7e15c86ca7813d038e6ef769b8dc57425cfd41ae6e5f28a91991eba9b23": "Splash.qml.A",
+    "755897b4563cd5a63a7b88ece4beebac3b5edc32980a4c639e8d7e299ffbd2ce": "Splash.qml.B",
+    "a9582bffc00ad7edafb830c7b162a158f8a3c838165f6150974232c04e65c1cf": "Splash.qml.C",
+    "d54262032574b15ccf541e40fa13475ffb39d8682c19383e917f3ed5e8bbca71": "background.jpg",
+    "fa2541be167565f95a3058866d7b973931d9e7070d41778b531068e80926d770": "logo-sprite.png",
+    "d55e7ae467c7091e0e7997e585957772100e1bc7b44dc7db7f58da3cf115cea1": "kde.svg",
+    "db6fffa86cdd5aeb766b463b4b4b9bc42e301c3bdd760cdcc7f61dacb56f09ff": "splash.png"}
 for f in pathlib.Path("usr").rglob("*"):
-    if f.name.startswith("logo-sprite") or (f.suffix in (".qml", ".js") and "logo-sprite" in f.read_text()): print("retired splash art:", f); bad += 1
+    if f.is_file() and hashlib.sha256(f.read_bytes()).hexdigest() in RETIRED: print("retired splash content:", f, RETIRED[hashlib.sha256(f.read_bytes()).hexdigest()]); bad += 1
+
 sys.exit(1 if bad else 0)
 PY
