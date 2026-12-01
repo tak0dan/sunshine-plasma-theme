@@ -11,4 +11,9 @@ makedepends=('git' 'python-pillow')
 source=("$pkgname::git+$url.git#tag=v$pkgver")
 sha256sums=('SKIP')
 check() { "$srcdir/$pkgname/tests/run.sh"; }
-package() { cp -a --no-preserve=ownership "$srcdir/$pkgname/usr" "$pkgdir/usr"; }
+package() {
+  # Build trees may carry unmappable host ACL entries; package only normal file modes and links.
+  cp -R "$srcdir/$pkgname/usr" "$pkgdir/usr"
+  find "$pkgdir/usr" -type d -exec chmod 0755 {} +
+  find "$pkgdir/usr" -type f -exec chmod 0644 {} +
+}
