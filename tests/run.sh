@@ -48,7 +48,7 @@ for name, size in want.items():
     except Exception as e: print("unreadable", name, e); bad += 1
 for name in ("images/kde.svg", "images/rectangle.svg"):
     if name not in have: print("missing compatibility file", name); bad += 1
-if "viewBox="0 0 200 200"" not in (splash / "images/kde.svg").read_text(): print("kde.svg must stay 200x200"); bad += 1
+if 'viewBox="0 0 200 200"' not in (splash / "images/kde.svg").read_text(): print("kde.svg must stay 200x200"); bad += 1
 RETIRED = {
     "0305c7e15c86ca7813d038e6ef769b8dc57425cfd41ae6e5f28a91991eba9b23": "Splash.qml.A",
     "755897b4563cd5a63a7b88ece4beebac3b5edc32980a4c639e8d7e299ffbd2ce": "Splash.qml.B",
