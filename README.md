@@ -9,4 +9,6 @@ whose Selection group is white on deep orange, because stock applets draw select
 
 The theme ships the `sunshine-menu` icon in hicolor (scalable). The application widget style stays Breeze; no icon or cursor theme is set.
 
+The start-up splash plays the website's hero animation (nine rays). It loads only `splash/images/intro-sheet.png` and `loop-sheet.png`.
+
 Tests: `tests/run.sh`.

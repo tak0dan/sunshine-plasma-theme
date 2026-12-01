@@ -1,157 +1,233 @@
-// Sunshine OS start-up animation, the same one the website plays: the pixel-art logo builds up (intro sheet), the strip opens through
-// its middle and "SUNSHINE OS" is written into it in pixel letters, a half circle of rays appears around the A, then the 10 s idle loop
-// repeats until the session is ready. Ported from the page's script; the sheets are the page's own (images/intro-sheet.png, loop-sheet.png).
-import QtQuick 2.15
+// Sunshine OS start-up splash. Port of the website's hero animation: sprite player (180-frame build-up, then the 10 s idle loop),
+// the halo of nine pixel rays around the A, the two lines and the strip cut through the middle, and "SUNSHINE OS" in 5x7 pixel
+// letters. All numbers come from the page's script and CSS. Everything is plain Images and Rectangles (no Canvas, no shaders).
+import QtQuick
 
 Rectangle {
     id: root
     color: "#0b1020"
     property int stage
-    property real t: 0                       // seconds since the splash appeared
-    readonly property real t0: Date.now()
-    readonly property int fps: 20
+    property real fixedTime: -1                  // test hook: >= 0 freezes the animation at that second
+    property real elapsed: 0                     // seconds since the splash appeared
+    property real startMs: 0
+    readonly property real t: fixedTime >= 0 ? fixedTime : elapsed
+    readonly property int tick: Math.floor(t * 20 + 1e-6)   // 20 fps clock
+    readonly property real tq: tick / 20
+
+    // sheets: 12 columns of 64 x 76 cells (see tools/process_frames.py)
+    readonly property int sheetCols: 12
+    readonly property int gridW: 64
+    readonly property int gridH: 76
     readonly property int introFrames: 180
     readonly property int loopFrames: 200
-    readonly property int cols: 12
-    readonly property int cellPx: 80          // one frame in the sheets
-    readonly property int cropX: 9
-    readonly property int cropY: 3
-    readonly property int gridW: 64           // logo cells shown
-    readonly property int gridH: 76
-    readonly property int mid: 32
-    readonly property int band: 10
-    readonly property real cutAt: 4.7
-    readonly property real cutDur: 1.1
-    readonly property real introDur: introFrames / fps
-    readonly property int c: Math.max(3, Math.floor(Math.min(height * 0.62 / gridH, width * 0.5 / gridW)))   // screen pixels per logo cell
-    readonly property var pal: ["#fff2b8", "#ffd25c", "#ffb12e", "#ffb12e", "#ff8a3a", "#ff8a3a", "#d9531e"]
+    readonly property bool inIntro: tick < introFrames
+    readonly property int frame: inIntro ? tick : (tick - introFrames) % loopFrames
 
-    function ease(x) { x = Math.min(1, Math.max(0, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2 }
-    readonly property int cutRows: Math.round(band * ease((t - cutAt) / cutDur))
-    readonly property bool inIntro: t < introDur
-    readonly property int frame: inIntro ? Math.min(introFrames - 1, Math.floor(t * fps)) : Math.floor((t - introDur) * fps) % loopFrames
+    // whole PHYSICAL screen pixels per logo cell, so fractional display scaling cannot make uneven pixels
+    readonly property real dpr: Screen.devicePixelRatio > 0 ? Screen.devicePixelRatio : 1
+    readonly property int cp: Math.max(1, Math.floor(Math.min(height * dpr * 0.62 / gridH, width * dpr * 0.5 / gridW)))
+
+    // sunrise theme of the page: crest, hover, lit, lit, mid, mid, dim
+    readonly property var wordColors: ["#fff2b8", "#ffd25c", "#ffb12e", "#ffb12e", "#ff8a3a", "#ff8a3a", "#d9531e"]
+
+    function clamp01(x) { return Math.min(1, Math.max(0, x)) }
+    function easeInOut(x) { x = clamp01(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2 }
+    function bezier(x1, y1, x2, y2, x) {         // CSS cubic-bezier()
+        if (x <= 0) return 0
+        if (x >= 1) return 1
+        function at(a, b, s) { return 3 * a * s * (1 - s) * (1 - s) + 3 * b * s * s * (1 - s) + s * s * s }
+        var lo = 0, hi = 1, s = x
+        for (var i = 0; i < 24; i++) { s = (lo + hi) / 2; if (at(x1, x2, s) < x) lo = s; else hi = s }
+        return at(y1, y2, s)
+    }
+
+    readonly property int cutRows: Math.round(10 * easeInOut((t - 4.7) / 1.1))
+
+    // one halo ray on the page's 104 x 76 halo grid, as [x, y, colour]
+    function rayCells(i, grow, off) {
+        if (grow <= 0) return []
+        var W = 104, H = 76, CX = 51, CY = 70, len = 7, r0 = 41
+        var ang = [180, 157.5, 135, 112.5, 90, 67.5, 45, 22.5, 0]
+        var th = ang[i] * Math.PI / 180, dx = Math.cos(th), dy = -Math.sin(th), px = Math.sin(th), py = Math.cos(th)
+        var seen = {}, out = []
+        for (var s = 0; s <= len * grow; s += 0.5) {
+            var hw = 1.05 * (1 - s / len) + 0.3, f = s / len
+            var col = f < 0.35 ? "#ffb12e" : f < 0.7 ? "#ffd25c" : "#fff2b8"
+            for (var u = -hw; u <= hw; u += 0.5) {
+                var x = Math.floor(CX + dx * (r0 + off + s) + px * u), y = Math.floor(CY + dy * (r0 + off + s) + py * u), k = y * W + x
+                if (x < 0 || y < 0 || x >= W || y >= H || seen[k]) continue
+                seen[k] = 1
+                out.push([x, y, col])
+            }
+        }
+        return out
+    }
 
     Timer {
-        interval: 50; running: true; repeat: true
-        onTriggered: root.t = (Date.now() - root.t0) / 1000
+        interval: 16; repeat: true; running: root.fixedTime < 0
+        onTriggered: root.elapsed = (Date.now() - root.startMs) / 1000
     }
+    Component.onCompleted: startMs = Date.now()
 
     Item {
         id: logo
-        width: root.gridW * root.c; height: root.gridH * root.c
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round(parent.height * 0.47 - height / 2)
+        // everything inside is laid out in PHYSICAL pixels (integers) and scaled back, so cells never straddle a screen pixel
+        width: root.gridW * root.cp; height: root.gridH * root.cp
+        scale: 1 / root.dpr; transformOrigin: Item.TopLeft
+        x: Math.round((root.width * root.dpr - width) / 2) / root.dpr
+        y: Math.round(root.height * root.dpr / 2 - 37 * root.cp) / root.dpr     // the visible art spans rows 0..74
 
-        Canvas {        // halo: nine pixel rays on a half circle, on the logo's cell grid
-            id: halo
-            x: -20 * root.c; y: -20 * root.c; width: 104 * root.c; height: 76 * root.c
-            renderTarget: Canvas.Image
-            readonly property var ang: [180, 157.5, 135, 112.5, 90, 67.5, 45, 22.5, 0]
-            function out(x) { x = Math.min(1, Math.max(0, x)); return 1 - Math.pow(1 - x, 2.2) }
-            onPaint: {
-                var ctx = getContext("2d"), c = root.c, t = root.t
-                ctx.clearRect(0, 0, width, height)
-                if (t < 4.3) return
-                var W = 104, H = 76, CX = 51, CY = 70, len = 7, r0 = 41
-                var col = [root.pal[0], root.pal[1], root.pal[2], root.pal[4]]
-                for (var i = 0; i < 9; i++) {
-                    var d = Math.abs(i - 4), g = out((t - 4.5 - 0.16 * d) / 0.3)
-                    if (g <= 0) continue
-                    var tt = t - 4.5 - 1.9, off = tt > 0 ? Math.round(2 * Math.pow(Math.sin(Math.PI * (tt - 0.28 * d) / 3.2), 2)) : 0
-                    var th = ang[i] * Math.PI / 180, dx = Math.cos(th), dy = -Math.sin(th), px = Math.sin(th), py = Math.cos(th), seen = {}
-                    for (var s = 0; s <= len * g; s += 0.5) {
-                        var hw = 1.05 * (1 - s / len) + 0.3, f = s / len
-                        ctx.fillStyle = f < 0.35 ? col[2] : f < 0.7 ? col[1] : col[0]
-                        for (var u = -hw; u <= hw; u += 0.5) {
-                            var x = Math.floor(CX + dx * (r0 + off + s) + px * u), y = Math.floor(CY + dy * (r0 + off + s) + py * u), k = y * W + x
-                            if (x < 0 || y < 0 || x >= W || y >= H || seen[k]) continue
-                            seen[k] = 1; ctx.fillRect(x * c, y * c, c, c)
+        Item {      // halo, below the logo as on the page
+            x: -20 * root.cp; y: -20 * root.cp
+            Repeater {
+                model: 9
+                Item {
+                    id: ray
+                    required property int index
+                    readonly property int d: Math.abs(index - 4)       // steps from the central ray
+                    readonly property real grow: root.tq < 4.3 ? 0 : 1 - Math.pow(1 - root.clamp01((root.tq - 4.5 - 0.16 * d) / 0.3), 2.2)
+                    readonly property int off: root.tq - 6.4 > 0 ? Math.round(2 * Math.pow(Math.sin(Math.PI * (root.tq - 6.4 - 0.28 * d) / 3.2), 2)) : 0
+                    readonly property var cells: root.rayCells(index, grow, off)
+                    Repeater {
+                        model: 40                                       // fixed pool; a full ray needs fewer
+                        Rectangle {
+                            required property int index
+                            readonly property var q: index < ray.cells.length ? ray.cells[index] : null
+                            visible: q !== null
+                            x: q ? q[0] * root.cp : 0
+                            y: q ? q[1] * root.cp : 0
+                            width: root.cp; height: root.cp
+                            color: q ? q[2] : "transparent"
+                            antialiasing: false
                         }
                     }
                 }
             }
         }
-        Image {
-            id: intro
-            visible: root.inIntro
+
+        Item {      // sprite player: the whole sheet is moved behind a one-frame window (decoded once)
             anchors.fill: parent
-            source: "images/intro-sheet.png"
-            smooth: false; mipmap: false; cache: true
-            sourceClipRect: Qt.rect((root.frame % root.cols) * root.cellPx + root.cropX, Math.floor(root.frame / root.cols) * root.cellPx + root.cropY, root.gridW, root.gridH)
+            clip: true
+            Repeater {
+                model: [ { file: "images/intro-sheet.png", rows: 15 }, { file: "images/loop-sheet.png", rows: 17 } ]
+                Image {
+                    required property var modelData
+                    required property int index
+                    visible: (index === 0) === root.inIntro
+                    source: modelData.file
+                    width: root.sheetCols * root.gridW * root.cp
+                    height: modelData.rows * root.gridH * root.cp
+                    x: visible ? -(root.frame % root.sheetCols) * root.gridW * root.cp : 0
+                    y: visible ? -Math.floor(root.frame / root.sheetCols) * root.gridH * root.cp : 0
+                    smooth: false; mipmap: false
+                    asynchronous: false
+                }
+            }
         }
-        Image {
-            id: loopImg
-            visible: !root.inIntro
-            anchors.fill: parent
-            source: "images/loop-sheet.png"
-            smooth: false; mipmap: false; cache: true
-            sourceClipRect: Qt.rect((root.frame % root.cols) * root.cellPx + root.cropX, Math.floor(root.frame / root.cols) * root.cellPx + root.cropY, root.gridW, root.gridH)
-        }
-        Rectangle {     // the strip cut through the middle of the logo
+
+        Rectangle {     // rows cut out of the middle of the logo
             visible: root.cutRows > 0
-            x: 0; width: parent.width
-            height: root.cutRows * root.c
-            y: Math.floor(root.mid - root.cutRows / 2) * root.c
+            width: parent.width
+            y: Math.floor(32 - root.cutRows / 2) * root.cp
+            height: root.cutRows * root.cp
             color: root.color
-            Rectangle { width: parent.width; height: 1; color: "#ffb12e"; opacity: 0.7 }
-            Rectangle { y: parent.height - 1; width: parent.width; height: 1; color: "#ffb12e"; opacity: 0.7 }
         }
-        Canvas {        // "SUNSHINE OS" in 5x7 pixel letters, written into the strip
+
+        Repeater {      // the two lines: drawn across the middle (0..0.5 s), then slide to the strip edges (0.5..1.6 s)
+            model: [-1, 1]
+            Rectangle {
+                required property int modelData
+                readonly property real p: root.clamp01((root.t - 4.2) / 1.6)
+                readonly property real drawn: p < 0.3125 ? root.bezier(0.2, 0.7, 0.2, 1, p / 0.3125) : 1
+                readonly property real slid: p < 0.3125 ? 0 : root.bezier(0.65, 0, 0.2, 1, (p - 0.3125) / 0.6875)
+                visible: root.t >= 4.2
+                width: Math.round(parent.width * drawn)
+                x: Math.round((parent.width - width) / 2)
+                // top line rests on the first row of the strip, bottom line on the row just below it
+                y: Math.round((32 + modelData * 5 * slid) * root.cp)
+                height: Math.max(1, Math.round(root.dpr))             // one logical pixel
+                opacity: 0.7 * drawn
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0;  color: "#00ffb12e" }
+                    GradientStop { position: 0.14; color: "#ffb12e" }
+                    GradientStop { position: 0.86; color: "#ffb12e" }
+                    GradientStop { position: 1.0;  color: "#00ffb12e" }
+                }
+            }
+        }
+
+        Item {          // "SUNSHINE OS" written into the strip
             id: word
             readonly property string text: "SUNSHINE OS"
-            readonly property var glyph: ({
-                S: [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
-                U: ["#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
-                N: ["#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#", "#...#"],
-                H: ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
-                I: ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "#####"],
-                E: ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
-                O: [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."]
-            })
-            readonly property int cols: text.length * 6 - 1
-            readonly property int p: Math.max(3, Math.floor(logo.width * 0.94 / cols))
-            width: cols * p; height: 7 * p
-            x: Math.round((logo.width - width) / 2); y: Math.round(root.mid * root.c - height / 2)
-            visible: root.t > 5.8
-            property var cells: []
+            readonly property int columns: text.length * 6 - 1
+            readonly property int pp: Math.max(3, Math.floor(root.gridW * root.cp * 0.94 / columns))    // physical px
+            readonly property int szp: Math.max(2, Math.round(pp * 0.8))
+            readonly property int inset: Math.round((pp - szp) / 2)
+            width: columns * pp; height: 7 * pp
+            x: Math.round((parent.width - width) / 2)
+            y: Math.round(32 * root.cp - height / 2)
+
             function hash(i, j) { var h = (i * 374761393 + j * 668265263) ^ 0x5bd1e995; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295 }
-            Component.onCompleted: {
-                var l = []
+            function letters() {
+                var glyph = {
+                    S: [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
+                    U: ["#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+                    N: ["#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#", "#...#"],
+                    H: ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+                    I: ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "#####"],
+                    E: ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
+                    O: [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."]
+                }
+                var list = []
                 for (var k = 0; k < text.length; k++) {
-                    var g = glyph[text[k]]; if (!g) continue
-                    for (var r = 0; r < 7; r++) for (var c = 0; c < 5; c++) if (g[r][c] === "#")
-                        l.push({ c: k * 6 + c, r: r, d: (k * 6 + c) / cols * 0.85 + hash(k * 6 + c, r) * 0.5 })
+                    var g = glyph[text[k]]
+                    if (!g) continue
+                    for (var r = 0; r < 7; r++) for (var col = 0; col < 5; col++) if (g[r][col] === "#")
+                        list.push({ c: k * 6 + col, r: r, d: (k * 6 + col) / columns * 0.85 + hash(k * 6 + col, r) * 0.5 })
                 }
-                cells = l
+                return list
             }
-            onPaint: {
-                var ctx = getContext("2d"), t = root.t
-                ctx.clearRect(0, 0, width, height)
-                var sz = Math.max(2, Math.round(p * 0.8)), off = Math.round((p - sz) / 2)
-                var band = [root.pal[0], root.pal[1], root.pal[2], root.pal[3], root.pal[4], root.pal[5], root.pal[6]]
-                for (var i = 0; i < cells.length; i++) {
-                    var q = cells[i], k = Math.min(1, Math.max(0, (t - 5.85 - q.d) / 0.4)); if (k <= 0) continue
-                    k = Math.round(k * 3) / 3
-                    ctx.globalAlpha = k; ctx.fillStyle = band[q.r]; ctx.fillRect(q.c * p + off, q.r * p + off, sz, sz)
-                    var gl = k < 1 ? 0 : Math.max(0, Math.sin(t * 0.8 - q.c * 0.3) - 0.94) * 14
-                    if (gl > 0.2) { ctx.globalAlpha = Math.min(0.55, gl * 0.5); ctx.fillStyle = "#f3e6d0"; ctx.fillRect(q.c * p + off, q.r * p + off, sz, sz) }
+
+            Repeater {
+                model: word.letters()
+                Rectangle {
+                    id: dot
+                    required property var modelData
+                    readonly property real k: Math.round(root.clamp01((root.tq - 5.85 - modelData.d) / 0.4) * 3) / 3
+                    readonly property real glint: k < 1 ? 0 : Math.max(0, Math.sin(root.tq * 0.8 - modelData.c * 0.3) - 0.94) * 14
+                    x: modelData.c * word.pp + word.inset
+                    y: modelData.r * word.pp + word.inset
+                    width: word.szp; height: word.szp
+                    visible: k > 0
+                    color: root.wordColors[modelData.r]
+                    opacity: k
+                    antialiasing: false
+                    Rectangle {
+                        anchors.fill: parent
+                        visible: dot.glint > 0.2
+                        color: "#f3e6d0"
+                        opacity: Math.min(0.55, dot.glint * 0.5)
+                        antialiasing: false
+                    }
                 }
-                ctx.globalAlpha = 1
             }
         }
     }
-    Timer { interval: 50; running: true; repeat: true; onTriggered: { halo.requestPaint(); if (word.visible) word.requestPaint() } }
 
-    Rectangle {      // progress: orange to gold
-        id: track
+    Rectangle {      // progress: orange to gold, follows the Plasma start-up stage (1..6)
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom; anchors.bottomMargin: parent.height * 0.08
         width: Math.min(parent.width * 0.3, 420); height: 4; radius: 2; color: "#24202a"
         Rectangle {
             height: parent.height; radius: 2
-            width: parent.width * Math.min(1, root.stage / 6)
-            gradient: Gradient { orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: "#e87932" } GradientStop { position: 0.6; color: "#f5a442" } GradientStop { position: 1.0; color: "#ffd27a" } }
+            width: parent.width * Math.min(1, Math.max(0, root.stage / 6))
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: "#e87932" }
+                GradientStop { position: 0.6; color: "#f5a442" }
+                GradientStop { position: 1.0; color: "#ffd27a" }
+            }
             Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.InOutQuad } }
         }
     }

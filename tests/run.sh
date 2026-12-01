@@ -32,5 +32,12 @@ def lum(sec, key):
 for bg in (("Colors:Selection", "backgroundnormal"), ("Colors:Window", "backgroundnormal")):
     a, b = sorted((lum("Colors:Selection", "foregroundnormal"), lum(*bg)), reverse=True)
     if (a + .05) / (b + .05) < 4.5: print("low contrast: shell selection text on", bg[0]); bad += 1
+# splash: it uses exactly the images it ships, and the retired five-ray sheet is gone from the whole package
+splash = lnf / "splash"
+used = set(re.findall(r'"(images/[A-Za-z0-9._-]+)"', (splash / "Splash.qml").read_text()))
+have = {str(f.relative_to(splash)) for f in (splash / "images").iterdir()}
+if used != have: print("splash images: used", sorted(used), "shipped", sorted(have)); bad += 1
+for f in pathlib.Path("usr").rglob("*"):
+    if f.name.startswith("logo-sprite") or (f.suffix in (".qml", ".js") and "logo-sprite" in f.read_text()): print("retired splash art:", f); bad += 1
 sys.exit(1 if bad else 0)
 PY
