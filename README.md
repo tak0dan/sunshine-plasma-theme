@@ -1,7 +1,12 @@
 # sunshine-plasma-theme
 
-The Sunshine Plasma 6 Global Theme 3.0: Plasma style, colour scheme, Aurorae window decoration, the Sunshine widgets (start menu, updates,
+The Sunshine Plasma 6 Global Theme 4.0, a standalone theme (its own SVGs for every widget, no fallback art from another Plasma style): Plasma style, colour scheme, Aurorae window decoration, the Sunshine widgets (start menu, updates,
 graphs), the flower wallpaper and the desktop layout (top bar in three solid parts with the clock exactly centred, weather and user on the
 left, graphs on the right; bottom bar with the start menu and launchers). Apply: `lookandfeeltool --apply com.sunshineos.sunshine`.
+
+Colours: applications use `SunshineDark.colors` (pastel selection, dark text). The Plasma shell uses the theme's own `colors` file,
+whose Selection group is white on deep orange, because stock applets draw selected text on translucent tints.
+
+The theme ships the `sunshine-menu` icon in hicolor (scalable). The application widget style stays Breeze; no icon or cursor theme is set.
 
 Tests: `tests/run.sh`.

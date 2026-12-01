@@ -85,7 +85,7 @@ PlasmoidItem {
                 Text {
                     anchors.left: parent.left; anchors.top: parent.top
                     text: modelData.label + (modelData.label === "NET" ? "" : " " + Math.round(cell.value) + "%")
-                    color: "#f4f0eb"; opacity: 0.85
+                    color: Kirigami.Theme.textColor
                     font.pixelSize: Kirigami.Units.gridUnit * 0.6; font.bold: true
                 }
             }

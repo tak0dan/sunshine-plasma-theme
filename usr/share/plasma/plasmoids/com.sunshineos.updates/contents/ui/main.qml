@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
+import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasma5support as P5Support
 
@@ -64,18 +65,17 @@ PlasmoidItem {
         Layout.minimumWidth: Kirigami.Units.gridUnit * 18
         Layout.preferredWidth: Kirigami.Units.gridUnit * 18
         spacing: Kirigami.Units.largeSpacing
-        Text { text: root.st === "none" ? "Everything is up to date ☀" : "Updates are available"; color: "#ffd27a"; font.pixelSize: 16; font.bold: true; Layout.margins: 8 }
-        Text { text: "Packages: " + root.packages; color: "#f4f0eb"; Layout.leftMargin: 8 }
-        Text { visible: root.sunshine > 0; text: "Sunshine themes, configs and tools: " + root.sunshine + " update(s)"; color: "#f5a442"; Layout.leftMargin: 8 }
-        Text { visible: root.distro; text: "A new Sunshine OS release is available" + (root.release ? " (" + root.release + ")" : ""); color: "#f5a442"; Layout.leftMargin: 8 }
+        // colours come from the Plasma theme, so the popup stays readable with any colour scheme
+        PlasmaComponents.Label { text: root.st === "none" ? "Everything is up to date ☀" : "Updates are available"; font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.3; font.bold: true; Layout.margins: 8 }
+        PlasmaComponents.Label { text: "Packages: " + root.packages; Layout.leftMargin: 8 }
+        PlasmaComponents.Label { visible: root.sunshine > 0; text: "Sunshine themes, configs and tools: " + root.sunshine + " update(s)"; color: Kirigami.Theme.neutralTextColor; Layout.leftMargin: 8; Layout.fillWidth: true; wrapMode: Text.Wrap }
+        PlasmaComponents.Label { visible: root.distro; text: "A new Sunshine OS release is available" + (root.release ? " (" + root.release + ")" : ""); color: Kirigami.Theme.neutralTextColor; Layout.leftMargin: 8; Layout.fillWidth: true; wrapMode: Text.Wrap }
         RowLayout {
             Layout.margins: 8
-            Rectangle { Layout.fillWidth: true; implicitHeight: 34; radius: 8; color: ub.containsMouse ? "#e87932" : "#c9652a"
-                Text { anchors.centerIn: parent; text: "Update now"; color: "white"; font.bold: true }
-                MouseArea { id: ub; anchors.fill: parent; hoverEnabled: true; onClicked: { runner.connectSource("/usr/local/bin/sunshine-update"); root.expanded = false } } }
-            Rectangle { Layout.fillWidth: true; implicitHeight: 34; radius: 8; color: "transparent"; border.width: 1; border.color: cb.containsMouse ? "#ffd27a" : "#e87932"
-                Text { anchors.centerIn: parent; text: "Check again"; color: "#f4f0eb" }
-                MouseArea { id: cb; anchors.fill: parent; hoverEnabled: true; onClicked: runner.connectSource("/usr/local/bin/sunshine-update-check --quiet") } }
+            PlasmaComponents.Button { Layout.fillWidth: true; text: "Update now"; icon.name: "system-software-update"
+                onClicked: { runner.connectSource("/usr/local/bin/sunshine-update"); root.expanded = false } }
+            PlasmaComponents.Button { Layout.fillWidth: true; text: "Check again"; icon.name: "view-refresh"
+                onClicked: runner.connectSource("/usr/local/bin/sunshine-update-check --quiet") }
         }
     }
 }
