@@ -1,6 +1,6 @@
 # sunshine-plasma-theme
 
-The Sunshine Plasma 6 Global Theme 4.0, a standalone theme (its own SVGs for every widget, no fallback art from another Plasma style): Plasma style, colour scheme, Aurorae window decoration, the Sunshine widgets (start menu, updates,
+The Sunshine Plasma 6 Global Theme 4.1.0, a standalone theme (its own SVGs for every widget, no fallback art from another Plasma style): Plasma style, colour scheme, Aurorae window decoration, the Sunshine widgets (start menu, updates,
 graphs), the flower wallpaper and the desktop layout (top bar in three solid parts with the clock exactly centred, weather and user on the
 left, graphs on the right; bottom bar with the start menu and launchers). Apply: `lookandfeeltool --apply com.sunshineos.sunshine`.
 
@@ -19,4 +19,14 @@ picker finds them under `Pictures/Wallpapers/SunshineOS` (a link in `/etc/skel`,
 `/usr/share/backgrounds/sunshineos`. Their licence (SunshineOS Image License: no profit use, except in FOSS forks) is in `usr/share/licenses/sunshine-plasma-theme/WALLPAPERS-LICENSE`.
 The default wallpaper is unchanged.
 
+The version in the `[sunshine]` repository can be older than the newest tag until its next publish. The start-up splash has not
+yet been confirmed on screen in a test boot.
+
 Tests: `tests/run.sh`.
+
+## Licences
+
+* Code and theme files: GPL-3.0-or-later, see [LICENSE](LICENSE) (the Plasma style's SVGs carry their own `NOTICE`).
+* Images and other graphic elements: [SunshineOS Image License](usr/share/licenses/sunshine-plasma-theme/WALLPAPERS-LICENSE): personal
+  non-profit use, sharing by link, free platforms that earn nothing, and forks licensed GPL-3.0 or AGPL-3.0. Read the file for the
+  exact terms.
