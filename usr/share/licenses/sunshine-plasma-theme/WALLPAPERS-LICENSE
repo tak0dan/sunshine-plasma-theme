@@ -8,6 +8,9 @@ Images and other graphic elements: Copyright (c) 2026 the SunshineOS authors. Al
    Voluntary donations are allowed only if the whole work stays fully available for a donation of 0.
 4. Forks: forks of this project's source and of SunshineOS may use and include the images, and the project and such
    forks may redistribute them as part of the software, under the same non-profit condition.
+5. GPL-3.0 condition: any project that ships any part of these images must itself be licensed under GPL-3.0, from the
+   first release that includes any of them until the release that has fully removed them. This does not place the
+   images under the GPL; they stay under this license. Permissions 3 and 4 apply only while this condition is met.
 
 If a distribution channel makes any profit (other than the donations described in 3), publishing the images there is
 forbidden. Any other use needs written permission. Keep this notice with the images.
