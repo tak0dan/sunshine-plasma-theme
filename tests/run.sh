@@ -1,7 +1,7 @@
 #!/bin/sh
 # every JSON metadata file parses and the global theme names parts that exist
 cd "$(dirname "$0")/.." || exit 1
-python3 - <<'PY'
+python3 - <<'PY' || exit 1
 import json, pathlib, re, sys
 bad = 0
 for f in pathlib.Path("usr").rglob("metadata.json"):
@@ -63,8 +63,45 @@ RETIRED = {
 for f in pathlib.Path("usr").rglob("*"):
     if f.is_file() and hashlib.sha256(f.read_bytes()).hexdigest() in RETIRED: print("retired splash content:", f, RETIRED[hashlib.sha256(f.read_bytes()).hexdigest()]); bad += 1
 
+# Sunshine OS wallpaper packages: metadata, image size against the file name, world-readable, links resolve, licence notice
+import os
+walls = pathlib.Path("usr/share/wallpapers")
+own = sorted(walls.glob("SunshineOS-*"))
+if len(own) != 16: print("expected 16 Sunshine OS wallpapers, found", len(own)); bad += 1
+for w in own:
+    try:
+        meta = json.loads((w / "metadata.json").read_text())["KPlugin"]
+        if meta["Id"] != w.name or not meta["Name"] or meta["License"] != "All rights reserved": print("bad metadata", w); bad += 1
+        images = list((w / "contents/images").iterdir())
+        if not images: print("no image", w); bad += 1
+        for f in images:
+            with Image.open(f) as im:
+                im.load()
+                if "%dx%d" % im.size != f.stem: print("size does not match name", f, im.size); bad += 1
+        with Image.open(w / "contents/screenshot.png") as im: im.load()
+    except Exception as e: print("broken wallpaper", w, e); bad += 1
+names = [json.loads((w / "metadata.json").read_text())["KPlugin"]["Name"] for w in own]
+if len(set(names)) != len(names): print("duplicate wallpaper names"); bad += 1
+links = sorted(pathlib.Path("usr/share/backgrounds/sunshineos").iterdir())
+if len(links) != len(own) or not all(l.is_symlink() and l.is_file() for l in links): print("background links missing or broken"); bad += 1
+skel = pathlib.Path("etc/skel/Pictures/Wallpapers/SunshineOS")
+if not skel.is_symlink() or os.readlink(skel) != "/usr/share/backgrounds/sunshineos": print("Hyprland picker link missing"); bad += 1
+licence = pathlib.Path("usr/share/licenses/sunshine-plasma-theme/WALLPAPERS-LICENSE")
+if not licence.is_file() or "All rights reserved" not in licence.read_text(): print("image licence notice missing"); bad += 1
+if "file:///usr/share/wallpapers/Sunshine/" not in layout: print("the default wallpaper changed"); bad += 1
+
 sys.exit(1 if bad else 0)
 PY
 
 # activationTogglesExpanded belongs to PlasmoidItem itself; as an attached Plasmoid.* property the widget fails to load.
 ! grep -rn 'Plasmoid\.activationTogglesExpanded' usr/share/plasma/plasmoids || { echo "start menu would not load"; exit 1; }
+
+# what the package really installs (its package() run into a scratch directory, under a strict umask): everything world-readable
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/src" "$tmp/pkg" && ln -s "$PWD" "$tmp/src/sunshine-plasma-theme"
+( umask 077; srcdir="$tmp/src" pkgdir="$tmp/pkg" bash -ec '. ./PKGBUILD; package' ) || { echo "package() failed"; exit 1; }
+hidden=$(find "$tmp/pkg/usr" "$tmp/pkg/etc" \( -type f ! -perm -004 \) -o \( -type d ! -perm -005 \))
+[ -z "$hidden" ] || { echo "not world-readable in the package:"; echo "$hidden" | head; exit 1; }
+[ -L "$tmp/pkg/etc/skel/Pictures/Wallpapers/SunshineOS" ] || { echo "the Hyprland picker link is not packaged"; exit 1; }
+for l in "$tmp"/pkg/usr/share/backgrounds/sunshineos/*; do [ -L "$l" ] && [ -f "$l" ] || { echo "broken link in the package: $l"; exit 1; }; done
