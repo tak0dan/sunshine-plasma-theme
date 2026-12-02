@@ -12,6 +12,9 @@ layout = (lnf / "layouts/org.kde.plasma.desktop-layout.js").read_text()
 for plugin in set(re.findall(r'"(com\.sunshineos\.[a-z]+)"', layout)):
     if not pathlib.Path("usr/share/plasma/plasmoids/" + plugin).is_dir(): print("layout names a missing widget", plugin); bad += 1
 if not pathlib.Path("usr/share/plasma/desktoptheme/Sunshine").is_dir(): bad += 1
+# the wallpaper plugin cannot resolve a bare package name written into a containment
+m = re.search(r'var image = "file:///(usr/share/wallpapers/[^"]+)"', layout)
+if not m or not pathlib.Path(m.group(1), "metadata.json").is_file(): print("layout wallpaper is not a path to a shipped wallpaper"); bad += 1
 # every sunshine-* icon the layout or widgets ask for is shipped by this package
 asked = set()
 for f in list(pathlib.Path("usr/share/plasma").rglob("*.js")) + list(pathlib.Path("usr/share/plasma").rglob("*.qml")) + list(pathlib.Path("usr/share/plasma/plasmoids").rglob("metadata.json")):

@@ -1,6 +1,7 @@
 // Sunshine's full Plasma layout belongs to its Global Theme package. Applying
 // another theme may replace it; applying Sunshine again recreates it.
-var image = "Sunshine";
+// A bare package name is only resolved in the "defaults" file; the wallpaper plugin needs a path here.
+var image = "file:///usr/share/wallpapers/Sunshine/";
 for (var desktop of desktopsForActivity(currentActivity())) {
     desktop.wallpaperPlugin = "org.kde.image";
     desktop.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
