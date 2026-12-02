@@ -14,7 +14,7 @@ The start-up splash plays the website's hero animation (nine rays). It loads `sp
 those versions expect, with the current art, so an older `Splash.qml` copy still shows the nine-ray logo: `logo-sprite.png`, `background.jpg`,
 `kde.svg`, `rectangle.svg`. `tools/make-compat-art.py` draws them. `tests/run.sh` fails if any retired file (by content) is back.
 
-Extra wallpapers (`usr/share/wallpapers/SunshineOS-*`: watermarked, ASCII, black and red) are selectable in Plasma; the Hyprland
+Extra wallpapers (`usr/share/wallpapers/SunshineOS-*`: watermarked, ASCII, black and red, logo) are selectable in Plasma; the Hyprland
 picker finds them under `Pictures/Wallpapers/SunshineOS` (a link in `/etc/skel`, so for accounts created after installing) and in
 `/usr/share/backgrounds/sunshineos`. Their licence (all rights reserved, with a permission for non-profit forks) is in `usr/share/licenses/sunshine-plasma-theme/WALLPAPERS-LICENSE`.
 The default wallpaper is unchanged.
