@@ -16,7 +16,7 @@ those versions expect, with the current art, so an older `Splash.qml` copy still
 
 Extra wallpapers (`usr/share/wallpapers/SunshineOS-*`: watermarked, ASCII, black and red, logo) are selectable in Plasma; the Hyprland
 picker finds them under `Pictures/Wallpapers/SunshineOS` (a link in `/etc/skel`, so for accounts created after installing) and in
-`/usr/share/backgrounds/sunshineos`. Their licence (all rights reserved, with a permission for non-profit forks) is in `usr/share/licenses/sunshine-plasma-theme/WALLPAPERS-LICENSE`.
+`/usr/share/backgrounds/sunshineos`. Their licence (SunshineOS Image License: personal non-profit use, sharing links, non-profit FOSS platforms and forks) is in `usr/share/licenses/sunshine-plasma-theme/WALLPAPERS-LICENSE`.
 The default wallpaper is unchanged.
 
 Tests: `tests/run.sh`.
