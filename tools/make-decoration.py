@@ -27,7 +27,7 @@ def place(name, w, h, draw):
     cursor[0] += w + 4; cursor[2] = max(cursor[2], h)
 
 def stops(a, r=0):
-    pts = [(r / (r + PAD), 0)] * bool(r) + [((r + PAD * t) / (r + PAD), a * k) for t, k in ((0, 1), (.35, .4), (.7, .1), (1, 0))]
+    pts = [((r - .5) / (r + PAD), 0)] * bool(r) + [((r + PAD * t) / (r + PAD), a * k) for t, k in ((0, 1), (.35, .4), (.7, .1), (1, 0))]
     return "".join(f'<stop offset="{o:.4f}" stop-color="#000000" stop-opacity="{v:.3f}"/>' for o, v in pts)
 
 def linear(x, y, w, h, x1, y1, x2, y2, a):
@@ -89,7 +89,8 @@ for opaque in ("", "opaque-"):
     for state, c in COLOURS.items():
         place(f"decoration-maximized-{opaque}{state}center", M, TITLE,
               lambda x, y, c=c: box(x, y, M, TITLE, c[0], 1) + box(x, y + TITLE - 1, M, 1, "#f4f0eb", .1))
-frame("mask-", 0, "#000000", "#000000", 0, 0)                        # blur region: the same outline, no shadow, no title height needed
+# blur region: Aurorae lays the mask over the whole item, shadow padding included, so its pieces are laid out like the decoration's
+frame("mask-", PAD, "#000000", "#000000", 0, 0)
 place("hint-stretch-borders", 1, 1, lambda x, y: "")
 H = cursor[1] + cursor[2] + 4
 out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else theme / "decoration.svg"

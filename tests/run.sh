@@ -91,21 +91,20 @@ if not licence.is_file() or "All rights reserved" not in licence.read_text(): pr
 if "file:///usr/share/wallpapers/Sunshine/" not in layout: print("the default wallpaper changed"); bad += 1
 
 # window decoration: KSvg draws every corner at (side element width) x (top/bottom element height), so each corner must be exactly that
-# size; the sizes must hold the shadow padding plus the border; a bottom corner may not be rounder than the border (square client)
+# size; the blur mask is laid over the whole item, so it keeps the shadow padding too; the sizes must hold the shadow padding plus the border; a bottom corner may not be rounder than the border (square client)
 au = pathlib.Path("usr/share/aurorae/themes/Sunshine")
 rc = configparser.ConfigParser(); rc.read(au / "Sunshinerc"); lay = {k: int(v) for k, v in rc["Layout"].items()}
 svg = (au / "decoration.svg").read_text()
 size = {i: (int(w), int(h)) for i, w, h in re.findall(r'<g id="([a-z-]+)"><rect x="\d+" y="\d+" width="(\d+)" height="(\d+)"', svg)}
-for pre, padded in (("decoration-", 1), ("decoration-inactive-", 1), ("decoration-opaque-", 0), ("decoration-opaque-inactive-", 0), ("mask-", 0)):
+for pre, padded in (("decoration-", 1), ("decoration-inactive-", 1), ("decoration-opaque-", 0), ("decoration-opaque-inactive-", 0), ("mask-", 1)):
     try: p = {n: size[pre + n] for n in ("topleft", "top", "topright", "left", "right", "bottomleft", "bottom", "bottomright")}
     except KeyError as e: print("decoration element missing", e); bad += 1; continue
     for c, col, row in (("topleft", "left", "top"), ("topright", "right", "top"), ("bottomleft", "left", "bottom"), ("bottomright", "right", "bottom")):
         if p[c] != (p[col][0], p[row][1]): print("decoration corner", pre + c, p[c], "does not fit its edges", (p[col][0], p[row][1])); bad += 1
-    if pre != "mask-":
-        for side, key in (("left", "left"), ("right", "right")):
-            if p[side][0] < padded * lay["padding" + key] + lay["border" + key]: print("decoration", pre + side, "narrower than padding + border"); bad += 1
-        if p["top"][1] != padded * lay["paddingtop"] + lay["titleheight"]: print("decoration", pre + "top height is not padding + title"); bad += 1
-        if p["bottom"][1] != padded * lay["paddingbottom"] + lay["borderbottom"]: print("decoration", pre + "bottom height is not padding + border"); bad += 1
+    for side, key in (("left", "left"), ("right", "right")):
+        if p[side][0] < padded * lay["padding" + key] + lay["border" + key]: print("decoration", pre + side, "narrower than padding + border"); bad += 1
+    if p["top"][1] != padded * lay["paddingtop"] + lay["titleheight"]: print("decoration", pre + "top height is not padding + title"); bad += 1
+    if p["bottom"][1] != padded * lay["paddingbottom"] + lay["borderbottom"]: print("decoration", pre + "bottom height is not padding + border"); bad += 1
     m = re.search(r'<g id="%sbottomleft">.*?<path d="[^"]*?A(\d+),' % pre, svg)
     if not m or int(m.group(1)) > lay["borderbottom"]: print("decoration", pre + "bottom corner is rounder than the border"); bad += 1
 with __import__("tempfile").TemporaryDirectory() as t:
