@@ -11,6 +11,8 @@ Images and other graphic elements: Copyright (c) 2026 the SunshineOS authors. Al
 5. GPL-3.0 condition: any project that ships any part of these images must itself be licensed under GPL-3.0, from the
    first release that includes any of them until the release that has fully removed them. This does not place the
    images under the GPL; they stay under this license. Permissions 3 and 4 apply only while this condition is met.
+   The condition is inherited: it binds every fork, fork of a fork and later descendant, each until it has itself
+   fully removed every part.
 
 If a distribution channel makes any profit (other than the donations described in 3), publishing the images there is
 forbidden. Any other use needs written permission. Keep this notice with the images.
