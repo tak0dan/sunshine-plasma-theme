@@ -26,7 +26,7 @@ PlasmoidItem {
     readonly property int menuW: Math.max(532, Math.round(Screen.width * 0.285))
     readonly property int menuH: Math.round(Screen.height * 0.60)
     preferredRepresentation: compactRepresentation
-    Plasmoid.activationTogglesExpanded: true
+    activationTogglesExpanded: true
     fullRepresentation: MenuContent { implicitWidth: root.menuW; implicitHeight: root.menuH }
     Plasmoid.icon: "sunshine-menu"
     Plasmoid.status: PlasmaCore.Types.ActiveStatus

@@ -65,3 +65,6 @@ for f in pathlib.Path("usr").rglob("*"):
 
 sys.exit(1 if bad else 0)
 PY
+
+# activationTogglesExpanded belongs to PlasmoidItem itself; as an attached Plasmoid.* property the widget fails to load.
+! grep -rn 'Plasmoid\.activationTogglesExpanded' usr/share/plasma/plasmoids || { echo "start menu would not load"; exit 1; }
