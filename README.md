@@ -1,7 +1,7 @@
 # sunshine-plasma-theme
 
-The Sunshine Plasma 6 Global Theme 4.1.3, a standalone theme (its own SVGs for every widget, no fallback art from another Plasma style): Plasma style, colour scheme, Aurorae window decoration, the Sunshine widgets (start menu, updates,
-graphs), the flower wallpaper and the desktop layout (top bar in three solid parts with the clock exactly centred, weather and user on the
+The Sunshine Plasma 6 Global Theme 4.1.4, a standalone theme (its own SVGs for every widget, no fallback art from another Plasma style): Plasma style, colour scheme, Aurorae window decoration, the Sunshine widgets (start menu, updates,
+graphs), the Gate Dawn wallpaper by default, the original Sunshine flower wallpaper as an option, and the desktop layout (top bar in three solid parts with the clock exactly centred, weather and user on the
 left, graphs on the right; bottom bar with the start menu and launchers). Apply: `lookandfeeltool --apply com.sunshineos.sunshine`.
 
 Colours: applications use `SunshineDark.colors` (pastel selection, dark text). The Plasma shell uses the theme's own `colors` file,
@@ -17,7 +17,7 @@ those versions expect, with the current art, so an older `Splash.qml` copy still
 Extra wallpapers (`usr/share/wallpapers/SunshineOS-*`: watermarked, ASCII, black and red, logo, and the Gate Dawn pair in warm and black/red/white palettes) are selectable in Plasma; the Hyprland
 picker finds them under `Pictures/Wallpapers/SunshineOS` (a link in `/etc/skel`, so for accounts created after installing) and in
 `/usr/share/backgrounds/sunshineos`. Their licence (SunshineOS Image License: no profit use, except in FOSS forks) is in `usr/share/licenses/sunshine-plasma-theme/WALLPAPERS-LICENSE`.
-The default wallpaper is unchanged.
+Gate Dawn is selected by default; the Sunshine flower remains available as a separate wallpaper option.
 
 ## Gate Dawn wallpaper pair
 

@@ -88,7 +88,11 @@ skel = pathlib.Path("etc/skel/Pictures/Wallpapers/SunshineOS")
 if not skel.is_symlink() or os.readlink(skel) != "/usr/share/backgrounds/sunshineos": print("Hyprland picker link missing"); bad += 1
 licence = pathlib.Path("usr/share/licenses/sunshine-plasma-theme/WALLPAPERS-LICENSE")
 if not licence.is_file() or "All rights reserved" not in licence.read_text(): print("image licence notice missing"); bad += 1
-if "file:///usr/share/wallpapers/Sunshine/" not in layout: print("the default wallpaper changed"); bad += 1
+if "file:///usr/share/wallpapers/SunshineOS-Gate-Dawn/" not in layout: print("the Gate Dawn wallpaper is not the desktop layout default"); bad += 1
+if not pathlib.Path("usr/share/wallpapers/SunshineOS-Gate-Dawn/metadata.json").is_file(): print("the Gate Dawn default wallpaper is missing"); bad += 1
+if not pathlib.Path("usr/share/wallpapers/Sunshine/metadata.json").is_file(): print("the Sunshine flower wallpaper option is missing"); bad += 1
+defaults = (pathlib.Path("usr/share/plasma/look-and-feel/com.sunshineos.sunshine/contents/defaults")).read_text()
+if not re.search(r'^Image=SunshineOS-Gate-Dawn$', defaults, re.M): print("the global theme does not default to Gate Dawn"); bad += 1
 
 # window decoration: KSvg draws every corner at (side element width) x (top/bottom element height), so each corner must be exactly that
 # size; the blur mask is laid over the whole item, so it keeps the shadow padding too; the sizes must hold the shadow padding plus the border; a bottom corner may not be rounder than the border (square client)
