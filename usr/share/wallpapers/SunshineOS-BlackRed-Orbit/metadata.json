@@ -1,0 +1,9 @@
+{
+  "KPackageStructure": "Wallpaper/Images",
+  "KPlugin": {
+    "Id": "SunshineOS-BlackRed-Orbit",
+    "Name": "Sunshine OS Black Red White - Orbit Dawn",
+    "Authors": [{ "Name": "Sunshine OS" }],
+    "License": "All rights reserved"
+  }
+}
