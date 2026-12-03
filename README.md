@@ -1,6 +1,6 @@
 # sunshine-plasma-theme
 
-The Sunshine Plasma 6 Global Theme 4.1.0, a standalone theme (its own SVGs for every widget, no fallback art from another Plasma style): Plasma style, colour scheme, Aurorae window decoration, the Sunshine widgets (start menu, updates,
+The Sunshine Plasma 6 Global Theme 4.1.3, a standalone theme (its own SVGs for every widget, no fallback art from another Plasma style): Plasma style, colour scheme, Aurorae window decoration, the Sunshine widgets (start menu, updates,
 graphs), the flower wallpaper and the desktop layout (top bar in three solid parts with the clock exactly centred, weather and user on the
 left, graphs on the right; bottom bar with the start menu and launchers). Apply: `lookandfeeltool --apply com.sunshineos.sunshine`.
 
@@ -14,18 +14,18 @@ The start-up splash plays the website's hero animation (nine rays). It loads `sp
 those versions expect, with the current art, so an older `Splash.qml` copy still shows the nine-ray logo: `logo-sprite.png`, `background.jpg`,
 `kde.svg`, `rectangle.svg`. `tools/make-compat-art.py` draws them. `tests/run.sh` fails if any retired file (by content) is back.
 
-Extra wallpapers (`usr/share/wallpapers/SunshineOS-*`: watermarked, ASCII, black and red, logo, and the new Orbit Dawn pair in warm and black/red/white palettes) are selectable in Plasma; the Hyprland
+Extra wallpapers (`usr/share/wallpapers/SunshineOS-*`: watermarked, ASCII, black and red, logo, and the Gate Dawn pair in warm and black/red/white palettes) are selectable in Plasma; the Hyprland
 picker finds them under `Pictures/Wallpapers/SunshineOS` (a link in `/etc/skel`, so for accounts created after installing) and in
 `/usr/share/backgrounds/sunshineos`. Their licence (SunshineOS Image License: no profit use, except in FOSS forks) is in `usr/share/licenses/sunshine-plasma-theme/WALLPAPERS-LICENSE`.
 The default wallpaper is unchanged.
 
-## Orbit Dawn wallpaper pair
+## Gate Dawn wallpaper pair
 
-The new warm and black/red/white variants share a clear circular sun with separated rays and open space for desktop icons:
+The angular gate echoes the SunshineOS A mark and frames a rising sun. The warm and black/red/white variants share the composition:
 
 | Warm palette | Black, red, and white |
 | --- | --- |
-| ![SunshineOS Orbit Dawn wallpaper](usr/share/wallpapers/SunshineOS-Orbit/contents/screenshot.png) | ![SunshineOS Black Red Orbit Dawn wallpaper](usr/share/wallpapers/SunshineOS-BlackRed-Orbit/contents/screenshot.png) |
+| ![SunshineOS Gate Dawn wallpaper](usr/share/wallpapers/SunshineOS-Gate-Dawn/contents/screenshot.png) | ![SunshineOS Black Red White Gate Dawn wallpaper](usr/share/wallpapers/SunshineOS-BlackRed-Gate-Dawn/contents/screenshot.png) |
 
 The version in the `[sunshine]` repository can be older than the newest tag until its next publish. The start-up splash has not
 yet been confirmed on screen in a test boot.
