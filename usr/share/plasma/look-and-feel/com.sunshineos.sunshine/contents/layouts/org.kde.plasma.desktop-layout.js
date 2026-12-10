@@ -10,36 +10,6 @@ for (var desktop of desktopsForActivity(currentActivity())) {
 
 for (var oldPanel of panels()) oldPanel.remove();
 
-function addBar(location, alignment, length, height, widgets) {
-    var panel = new Panel;
-    panel.location = location;
-    panel.floating = false;
-    panel.alignment = alignment;
-    panel.height = height;
-    panel.hiding = "none";
-    panel.lengthMode = "custom";
-    panel.minimumLength = length;
-    panel.maximumLength = length;
-    for (var plugin of widgets) {
-        if (knownWidgetTypes.includes(plugin)) panel.addWidget(plugin);
-    }
-    return panel;
-}
-
-var width = screenGeometry(0).width;
-var side = Math.floor(width * 0.4);
-var middle = width - side * 2;
-var topHeight = Math.max(32, Math.round(gridUnit * 1.9));
-addBar("top", "left", side, topHeight, [
-    "org.kde.plasma.weather", "org.kde.plasma.userswitcher", "org.kde.plasma.panelspacer"
-]);
-addBar("top", "center", middle, topHeight, [
-    "org.kde.plasma.panelspacer", "org.kde.plasma.digitalclock", "org.kde.plasma.panelspacer"
-]);
-var graph = knownWidgetTypes.includes("com.sunshineos.graphs")
-    ? "com.sunshineos.graphs" : "org.kde.plasma.systemmonitor";
-addBar("top", "right", side, topHeight, ["org.kde.plasma.panelspacer", graph]);
-
 var bottom = new Panel;
 bottom.location = "bottom";
 bottom.floating = false;

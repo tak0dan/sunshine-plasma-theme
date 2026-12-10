@@ -22,7 +22,7 @@ for f in list(pathlib.Path("usr/share/plasma").rglob("*.js")) + list(pathlib.Pat
 for name in asked:
     if not list(pathlib.Path("usr/share/icons/hicolor").glob("*/apps/" + name + ".*")): print("missing icon", name); bad += 1
 # widgets that sit on theme surfaces take their text colour from the theme
-for w in ("updates", "graphs"):
+for w in ("updates",):
     t = pathlib.Path("usr/share/plasma/plasmoids/com.sunshineos.%s/contents/ui/main.qml" % w).read_text()
     if re.search(r'(?<![A-Za-z])Text\s*\{[^}]*color:\s*"', t): print("hard-coded text colour in", w); bad += 1
 # shell selection: HighlightedText must also read on the plain window colour (stock applets draw it on translucent tints)
@@ -130,3 +130,6 @@ hidden=$(find "$tmp/pkg/usr" "$tmp/pkg/etc" \( -type f ! -perm -004 \) -o \( -ty
 [ -z "$hidden" ] || { echo "not world-readable in the package:"; echo "$hidden" | head; exit 1; }
 [ -L "$tmp/pkg/etc/skel/Pictures/Wallpapers/SunshineOS" ] || { echo "the Hyprland picker link is not packaged"; exit 1; }
 for l in "$tmp"/pkg/usr/share/backgrounds/sunshineos/*; do [ -L "$l" ] && [ -f "$l" ] || { echo "broken link in the package: $l"; exit 1; }; done
+
+# no panel at the top of the screen: it overlapped windows
+! grep -q '"top"' usr/share/plasma/look-and-feel/com.sunshineos.sunshine/contents/layouts/org.kde.plasma.desktop-layout.js || { echo "the layout has a top panel"; exit 1; }

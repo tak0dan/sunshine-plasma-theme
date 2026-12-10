@@ -1,8 +1,6 @@
 # sunshine-plasma-theme
 
-The Sunshine Plasma 6 Global Theme 4.1.4, a standalone theme (its own SVGs for every widget, no fallback art from another Plasma style): Plasma style, colour scheme, Aurorae window decoration, the Sunshine widgets (start menu, updates,
-graphs), the Gate Dawn wallpaper by default, the original Sunshine flower wallpaper as an option, and the desktop layout (top bar in three solid parts with the clock exactly centred, weather and user on the
-left, graphs on the right; bottom bar with the start menu and launchers). Apply: `lookandfeeltool --apply com.sunshineos.sunshine`.
+The Sunshine Plasma 6 Global Theme 4.1.5, a standalone theme (its own SVGs for every widget, no fallback art from another Plasma style): Plasma style, colour scheme, Aurorae window decoration, the Sunshine widgets (start menu, updates), the Gate Dawn wallpaper by default, the original Sunshine flower wallpaper as an option, and the desktop layout (one bottom bar with the start menu and launchers). Apply: `lookandfeeltool --apply com.sunshineos.sunshine`.
 
 Colours: applications use `SunshineDark.colors` (pastel selection, dark text). The Plasma shell uses the theme's own `colors` file,
 whose Selection group is white on deep orange, because stock applets draw selected text on translucent tints.
