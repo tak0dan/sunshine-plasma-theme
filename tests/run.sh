@@ -15,6 +15,7 @@ if not pathlib.Path("usr/share/plasma/desktoptheme/Sunshine").is_dir(): bad += 1
 # the wallpaper plugin cannot resolve a bare package name written into a containment
 m = re.search(r'var image = "file:///(usr/share/wallpapers/[^"]+)"', layout)
 if not m or not pathlib.Path(m.group(1), "metadata.json").is_file(): print("layout wallpaper is not a path to a shipped wallpaper"); bad += 1
+if 'addWidget("org.kde.plasma.kickoff")' not in layout or "startmenu" in layout: print("the menu is not KDE's launcher"); bad += 1
 # every sunshine-* icon the layout or widgets ask for is shipped by this package
 asked = set()
 for f in list(pathlib.Path("usr/share/plasma").rglob("*.js")) + list(pathlib.Path("usr/share/plasma").rglob("*.qml")) + list(pathlib.Path("usr/share/plasma/plasmoids").rglob("metadata.json")):
